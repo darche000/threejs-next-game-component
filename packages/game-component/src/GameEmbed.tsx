@@ -293,10 +293,29 @@ const BUCKET_ORDER: Array<{ key: string; label: string }> = [
   { key: 'flat-short', label: 'flat ↔ flat · short' }
 ];
 
+const UI_THEME = {
+  bg: '#04070a',
+  bgDeep: '#020508',
+  bgElevated: '#071017',
+  panel: 'rgba(8, 15, 20, 0.88)',
+  panelSoft: 'rgba(9, 18, 24, 0.7)',
+  border: 'rgba(125, 211, 252, 0.14)',
+  borderStrong: 'rgba(94, 234, 212, 0.2)',
+  line: 'rgba(148, 163, 184, 0.12)',
+  text: '#eef6fb',
+  muted: '#8da2b2',
+  cyan: '#7dd3fc',
+  teal: '#5eead4',
+  green: '#86efac',
+  glowCyan: 'rgba(125, 211, 252, 0.16)',
+  glowTeal: 'rgba(94, 234, 212, 0.14)',
+  glowGreen: 'rgba(134, 239, 172, 0.14)'
+} as const;
+
 const BUCKET_META: Record<string, { accent: string; chip: string }> = {
-  'slant-diag': { accent: '#f5b544', chip: 'DIAGONAL LOCK' },
-  'flat-long': { accent: '#8fd3ff', chip: 'LONG FACE LOCK' },
-  'flat-short': { accent: '#7cf0c1', chip: 'SHORT FACE LOCK' }
+  'slant-diag': { accent: UI_THEME.teal, chip: 'SLANT LOCK' },
+  'flat-long': { accent: UI_THEME.cyan, chip: 'LINEAR LOCK' },
+  'flat-short': { accent: UI_THEME.green, chip: 'SHORT FACE LOCK' }
 };
 
 const PART_META: Record<PartKey, { code: string; slant: number; flat: number; note: string }> = {
@@ -455,7 +474,7 @@ function ExtrudedPolygonSolid({
   edgeColor = '#edf2f7',
   seamColor = '#14323a',
   highlight,
-  accent = '#8fd3ff',
+  accent = UI_THEME.cyan,
   markers = []
 }: {
   points: Point[];
@@ -603,14 +622,15 @@ function ObjectCanvasViewport({
       frames={1}
     >
       <PerspectiveCamera makeDefault position={cameraPosition} fov={32} />
-      <color attach="background" args={['#05070a']} />
-      <fog attach="fog" args={['#05070a', radius * 4.5, radius * 8.6]} />
-      <ambientLight intensity={0.9} />
-      <hemisphereLight intensity={0.42} color="#f7fbff" groundColor="#061012" />
-      <directionalLight position={[7, 9, 6]} intensity={1.2} color="#f6fbff" castShadow />
-      <directionalLight position={[-6, 5, -7]} intensity={0.52} color="#8fd3ff" />
-      <directionalLight position={[4, 3, -8]} intensity={0.25} color={accent} />
-      <gridHelper args={[radius * 6, 12, accent, '#11161a']} position={[0, -0.01, 0]} />
+      <color attach="background" args={[UI_THEME.bg]} />
+      <fog attach="fog" args={[UI_THEME.bg, radius * 4.5, radius * 8.6]} />
+      <ambientLight intensity={0.88} />
+      <hemisphereLight intensity={0.46} color="#f7fbff" groundColor="#061419" />
+      <directionalLight position={[7, 9, 6]} intensity={1.18} color="#f6fbff" castShadow />
+      <directionalLight position={[-6, 5, -7]} intensity={0.56} color={UI_THEME.cyan} />
+      <directionalLight position={[4, 3, -8]} intensity={0.3} color={accent} />
+      <directionalLight position={[-3, 2.2, 7]} intensity={0.2} color={UI_THEME.green} />
+      <gridHelper args={[radius * 6, 12, accent, '#0d171d']} position={[0, -0.01, 0]} />
       <group position={[-bounds.centerX, 0, -bounds.centerY]}>{children}</group>
       <StickyOrbitControls view={view} radius={radius} defaultPosition={cameraPosition} />
     </View>
@@ -661,7 +681,7 @@ function PartGlyph({ part, accent }: { part: PartDef; accent: string }) {
         depth={0.6}
         edgeColor="#f1f6fa"
         seamColor="#133139"
-        markers={part.faces.map((face) => ({ segment: [face.start, face.end] as Segment, text: faceLabel(face.id), color: face.type === 'slant' ? '#f5b544' : '#8fd3ff', y: 0.82, scale: 0.82 }))}
+        markers={part.faces.map((face) => ({ segment: [face.start, face.end] as Segment, text: faceLabel(face.id), color: face.type === 'slant' ? UI_THEME.teal : UI_THEME.cyan, y: 0.82, scale: 0.82 }))}
       />
     </ObjectCanvasViewport>
   );
@@ -689,7 +709,7 @@ const SCAFFOLD_VARIANTS: ScaffoldVariant[] = [
     label: 'Horizontal lift',
     summary: '8 cubes + 3 triangles // long run with a single 45° branch into a short elevated cap.',
     branchType: '45° LIFT',
-    accent: '#7cf0c1',
+    accent: UI_THEME.teal,
     primitives: [
       { id: 'c-01', kind: 'cube', x: 0, y: 3 },
       { id: 'c-02', kind: 'cube', x: 1, y: 3 },
@@ -715,7 +735,7 @@ const SCAFFOLD_VARIANTS: ScaffoldVariant[] = [
     label: 'Rising bridge',
     summary: '5 cubes + 3 triangles // lower 3-cube run stepping through a handed bridge into a 2-cube cap.',
     branchType: 'RISING BRIDGE',
-    accent: '#8fd3ff',
+    accent: UI_THEME.cyan,
     primitives: [
       { id: 'c-01', kind: 'cube', x: 0, y: 0 },
       { id: 'c-02', kind: 'cube', x: 1, y: 0 },
@@ -738,7 +758,7 @@ const SCAFFOLD_VARIANTS: ScaffoldVariant[] = [
     label: 'Elbow lift',
     summary: '4 cubes + 3 triangles // 2-cube vertical stem bending through a 3-triangle elbow into a 2-cube top run.',
     branchType: 'ELBOW LIFT',
-    accent: '#f5b544',
+    accent: UI_THEME.green,
     primitives: [
       { id: 'c-01', kind: 'cube', x: 0, y: 0 },
       { id: 'c-02', kind: 'cube', x: 0, y: 1 },
@@ -826,6 +846,85 @@ function countScaffoldPrimitives(primitives: ScaffoldPrimitive[]) {
   return { cubes, triangles, total: primitives.length };
 }
 
+const STAIR_UNIT = 3.5;
+const STAIR_LOWER_FACE_3D: [number, number, number][] = [
+  [0, 0, 0],
+  [STAIR_UNIT, 0, 0],
+  [STAIR_UNIT, STAIR_UNIT, 0],
+  [0, STAIR_UNIT, 0],
+  [0, 0, 0]
+];
+const STAIR_UPPER_FACE_3D: [number, number, number][] = [
+  [STAIR_UNIT, STAIR_UNIT, STAIR_UNIT * 2],
+  [STAIR_UNIT * 2, STAIR_UNIT, STAIR_UNIT * 2],
+  [STAIR_UNIT * 2, STAIR_UNIT * 2, STAIR_UNIT * 2],
+  [STAIR_UNIT, STAIR_UNIT * 2, STAIR_UNIT * 2],
+  [STAIR_UNIT, STAIR_UNIT, STAIR_UNIT * 2]
+];
+const STAIR_PLAN_BOUNDS: Point[] = [
+  [0, 0],
+  [STAIR_UNIT * 2, 0],
+  [STAIR_UNIT * 2, STAIR_UNIT * 2],
+  [0, STAIR_UNIT * 2]
+];
+
+function StairModuleSolid({ accent }: { accent: string }) {
+  const geometry = useMemo(() => {
+    const vertices = new Float32Array([
+      0, 0, 0,
+      STAIR_UNIT, 0, 0,
+      STAIR_UNIT, STAIR_UNIT, 0,
+      0, STAIR_UNIT, 0,
+      STAIR_UNIT, STAIR_UNIT, STAIR_UNIT * 2,
+      STAIR_UNIT * 2, STAIR_UNIT, STAIR_UNIT * 2,
+      STAIR_UNIT * 2, STAIR_UNIT * 2, STAIR_UNIT * 2,
+      STAIR_UNIT, STAIR_UNIT * 2, STAIR_UNIT * 2
+    ]);
+
+    const indices = [
+      0, 2, 1, 0, 3, 2,
+      4, 5, 6, 4, 6, 7,
+      0, 1, 5, 0, 5, 4,
+      1, 2, 6, 1, 6, 5,
+      2, 3, 7, 2, 7, 6,
+      3, 0, 4, 3, 4, 7
+    ];
+
+    const mesh = new THREE.BufferGeometry();
+    mesh.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+    mesh.setIndex(indices);
+    mesh.computeVertexNormals();
+    return mesh;
+  }, []);
+
+  return (
+    <group>
+      <mesh geometry={geometry} castShadow receiveShadow>
+        <meshStandardMaterial color="#7dd3fc" metalness={0.16} roughness={0.4} />
+        <Edges scale={1.002} threshold={15} color="#f1f6fa" />
+      </mesh>
+      <Line points={STAIR_LOWER_FACE_3D.map((point) => [point[0], point[1], point[2] + 0.03] as [number, number, number])} color={UI_THEME.green} lineWidth={2} />
+      <Line points={STAIR_UPPER_FACE_3D.map((point) => [point[0], point[1], point[2] + 0.03] as [number, number, number])} color={accent} lineWidth={2.2} />
+      <Text position={[STAIR_UNIT * 0.5, STAIR_UNIT * 0.5, -0.16]} fontSize={0.28} color={UI_THEME.green} anchorX="center" anchorY="middle" outlineWidth={0.02} outlineColor={UI_THEME.bgDeep}>
+        LOWER FACE
+      </Text>
+      <Text position={[STAIR_UNIT * 1.5, STAIR_UNIT * 1.5, STAIR_UNIT * 2 + 0.16]} fontSize={0.28} color={accent} anchorX="center" anchorY="middle" outlineWidth={0.02} outlineColor={UI_THEME.bgDeep}>
+        UPPER FACE
+      </Text>
+    </group>
+  );
+}
+
+function StairModuleCanvas({ accent, height = 260, view = 'iso' }: { accent: string; height?: number; view?: 'iso' | 'top' }) {
+  const bounds = pointBounds(STAIR_PLAN_BOUNDS);
+
+  return (
+    <ObjectCanvasViewport bounds={bounds} accent={accent} height={height} view={view}>
+      <StairModuleSolid accent={accent} />
+    </ObjectCanvasViewport>
+  );
+}
+
 function ScaffoldPrimitiveSolid({ primitive, accent }: { primitive: ScaffoldPrimitive; accent: string }) {
   return (
     <ExtrudedPolygonSolid
@@ -892,7 +991,7 @@ function ScaffoldComponentSvg({
           <circle cx="0.06" cy="0.06" r="0.017" fill="#d6ee43" opacity="0.9" />
         </pattern>
         <filter id={filterId} x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="0" stdDeviation="0.08" floodColor="#7cf0c1" floodOpacity="0.16" />
+          <feDropShadow dx="0" dy="0" stdDeviation="0.08" floodColor={UI_THEME.teal} floodOpacity="0.16" />
         </filter>
       </defs>
 
@@ -987,7 +1086,7 @@ function ScaffoldIsometricSvg({
   primitives,
   idPrefix,
   height = 220,
-  accent = '#8fd3ff'
+  accent = UI_THEME.cyan
 }: {
   primitives: ScaffoldPrimitive[];
   idPrefix: string;
@@ -1032,7 +1131,7 @@ function ScaffoldIsometricSvg({
 
       <rect x={round(bounds.minX - padding)} y={round(bounds.minY - padding)} width={round(bounds.maxX - bounds.minX + padding * 2)} height={round(bounds.maxY - bounds.minY + padding * 2)} fill="#05070a" rx="0.7" />
       <line x1={round(bounds.minX - padding + 0.6)} y1={round(bounds.maxY + padding - 0.5)} x2={round(bounds.minX - padding + 2.3)} y2={round(bounds.maxY + padding - 0.5)} stroke={accent} strokeWidth={0.08} strokeLinecap="round" />
-      <line x1={round(bounds.minX - padding + 0.6)} y1={round(bounds.maxY + padding - 0.5)} x2={round(bounds.minX - padding + 1.45)} y2={round(bounds.maxY + padding - 1.05)} stroke="#f5b544" strokeWidth={0.08} strokeLinecap="round" />
+      <line x1={round(bounds.minX - padding + 0.6)} y1={round(bounds.maxY + padding - 0.5)} x2={round(bounds.minX - padding + 1.45)} y2={round(bounds.maxY + padding - 1.05)} stroke={UI_THEME.teal} strokeWidth={0.08} strokeLinecap="round" />
 
       {orderedPrimitives.map((primitive) => {
         const footprint = scaffoldPrimitivePoints(primitive);
@@ -1151,7 +1250,7 @@ const CANVAS_PRESETS: CanvasPreset[] = [
     code: 'PRS-01',
     label: 'Encoded spine',
     description: 'Directional chain with controlled drift. Good for testing whether the grammar produces readable trunks and hinged deviations.',
-    accent: '#d7f26e',
+    accent: UI_THEME.green,
     moduleCount: 20,
     step: 56,
     jitter: 18,
@@ -1168,7 +1267,7 @@ const CANVAS_PRESETS: CanvasPreset[] = [
     code: 'PRS-02',
     label: 'Field cluster',
     description: 'Radial field condition with softer branching. Useful for reading envelope and overall footprint.',
-    accent: '#8fd3ff',
+    accent: UI_THEME.cyan,
     moduleCount: 24,
     step: 48,
     jitter: 24,
@@ -1185,7 +1284,7 @@ const CANVAS_PRESETS: CanvasPreset[] = [
     code: 'PRS-03',
     label: 'Dense core',
     description: 'Compact inner cluster with short-range accretion. Good for testing density without losing local legibility.',
-    accent: '#f5b544',
+    accent: UI_THEME.teal,
     moduleCount: 28,
     step: 38,
     jitter: 12,
@@ -1202,7 +1301,7 @@ const CANVAS_PRESETS: CanvasPreset[] = [
     code: 'PRS-04',
     label: 'Lateral drift',
     description: 'Side-biased accretion field that exaggerates asymmetry and reveals how the two parts steer the aggregate.',
-    accent: '#f7f7f7',
+    accent: '#b4f5eb',
     moduleCount: 22,
     step: 52,
     jitter: 20,
@@ -1582,7 +1681,7 @@ function OperatorCanvasSection() {
         borderRadius: 22,
         border: '1px solid rgba(255,255,255,0.08)',
         background:
-          'radial-gradient(circle at 20% 0%, rgba(143,211,255,0.08), transparent 24%), radial-gradient(circle at 80% 20%, rgba(245,181,68,0.08), transparent 18%), linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.015)), #05080b'
+          `radial-gradient(circle at 18% 0%, ${UI_THEME.glowCyan}, transparent 24%), radial-gradient(circle at 82% 14%, ${UI_THEME.glowTeal}, transparent 18%), radial-gradient(circle at 58% 100%, ${UI_THEME.glowGreen}, transparent 22%), linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.012)), ${UI_THEME.bgElevated}`
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'start', flexWrap: 'wrap' }}>
@@ -1835,8 +1934,8 @@ function OperatorCanvasSection() {
           <div style={{ display: 'grid', gap: 10, padding: 14, borderRadius: 18, border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.025)' }}>
             <div style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', opacity: 0.58, fontFamily: '"Berkeley Mono","SF Mono","IBM Plex Mono","JetBrains Mono",monospace' }}>Module mix</div>
             {([
-              ['Parallelogram', moduleMix.parallelogram, '#8fd3ff'],
-              ['Trapezium', moduleMix.trapezium, '#d7f26e']
+              ['Parallelogram', moduleMix.parallelogram, UI_THEME.cyan],
+              ['Trapezium', moduleMix.trapezium, UI_THEME.teal]
             ] as const).map(([label, value, color]) => (
               <div key={label} style={{ display: 'grid', gap: 6 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 12 }}>
@@ -1874,11 +1973,11 @@ export function GameEmbed() {
         color: '#f8fafc',
         fontFamily: '"Aptos","Aptos Narrow","IBM Plex Sans","Segoe UI Variable","Helvetica Neue",sans-serif',
         background:
-          'radial-gradient(circle at top left, rgba(92,124,250,0.10), transparent 24%), radial-gradient(circle at 85% 10%, rgba(255,181,68,0.10), transparent 18%), linear-gradient(180deg, #05070a 0%, #040609 100%)',
+          `radial-gradient(circle at 12% 0%, ${UI_THEME.glowCyan}, transparent 24%), radial-gradient(circle at 82% 6%, ${UI_THEME.glowTeal}, transparent 18%), radial-gradient(circle at 60% 100%, ${UI_THEME.glowGreen}, transparent 24%), linear-gradient(180deg, ${UI_THEME.bg} 0%, ${UI_THEME.bgDeep} 100%)`,
         padding: 22,
         borderRadius: 28,
-        border: '1px solid rgba(255,255,255,0.08)',
-        boxShadow: '0 32px 80px rgba(0,0,0,0.46), inset 0 1px 0 rgba(255,255,255,0.03)'
+        border: `1px solid ${UI_THEME.border}`,
+        boxShadow: `0 36px 90px rgba(0,0,0,0.56), inset 0 1px 0 rgba(255,255,255,0.04), inset 0 0 0 1px rgba(94,234,212,0.04)`
       }}
     >
       {catalogueEventSource ? (
@@ -1907,9 +2006,9 @@ export function GameEmbed() {
           gap: 16,
           padding: 20,
           borderRadius: 22,
-          border: '1px solid rgba(255,255,255,0.08)',
+          border: `1px solid ${UI_THEME.borderStrong}`,
           background:
-            'linear-gradient(135deg, rgba(255,255,255,0.055), rgba(255,255,255,0.02)), repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 120px), #06090d'
+            `linear-gradient(135deg, rgba(125,211,252,0.08), rgba(8,15,20,0.86) 26%, rgba(8,15,20,0.92)), repeating-linear-gradient(90deg, rgba(125,211,252,0.035) 0 1px, transparent 1px 120px), ${UI_THEME.bgElevated}`
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', alignItems: 'start' }}>
@@ -1985,7 +2084,7 @@ export function GameEmbed() {
           borderRadius: 22,
           border: '1px solid rgba(255,255,255,0.08)',
           background:
-            'linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.018)), radial-gradient(circle at top right, rgba(124,240,193,0.08), transparent 18%), #05080b'
+            `linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.012)), radial-gradient(circle at top right, ${UI_THEME.glowTeal}, transparent 18%), radial-gradient(circle at 10% 10%, ${UI_THEME.glowCyan}, transparent 18%), ${UI_THEME.bgElevated}`
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'start', flexWrap: 'wrap' }}>
@@ -2025,9 +2124,9 @@ export function GameEmbed() {
                   gap: 14,
                   padding: 16,
                   borderRadius: 20,
-                  border: '1px solid rgba(255,255,255,0.08)',
-                  background: 'linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.015))',
-                  boxShadow: '0 18px 36px rgba(0,0,0,0.18)'
+                  border: `1px solid ${variant.accent}26`,
+                  background: `linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.012)), radial-gradient(circle at 12% 0%, ${variant.accent}14, transparent 24%), ${UI_THEME.panel}`,
+                  boxShadow: `0 18px 36px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.03)`
                 }}
               >
                 <div style={{ display: 'grid', gap: 8 }}>
@@ -2081,6 +2180,94 @@ export function GameEmbed() {
           })}
         </div>
       </section>
+
+      <section
+        style={{
+          display: 'grid',
+          gap: 16,
+          padding: 18,
+          borderRadius: 22,
+          border: `1px solid ${UI_THEME.borderStrong}`,
+          background:
+            `linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.012)), radial-gradient(circle at top right, ${UI_THEME.glowCyan}, transparent 20%), radial-gradient(circle at 10% 100%, ${UI_THEME.glowTeal}, transparent 22%), ${UI_THEME.bgElevated}`
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'start', flexWrap: 'wrap' }}>
+          <div style={{ display: 'grid', gap: 6, maxWidth: 820 }}>
+            <div style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', opacity: 0.58, fontFamily: '"Berkeley Mono","SF Mono","IBM Plex Mono","JetBrains Mono",monospace' }}>
+              Module prototype // stair
+            </div>
+            <div style={{ fontSize: 26, fontWeight: 650, letterSpacing: '-0.02em' }}>Diagonal loft stair module</div>
+            <div style={{ fontSize: 14, lineHeight: 1.55, opacity: 0.74 }}>
+              Built from two retained <strong>vertical square faces</strong>: cube B is shifted <strong>3.5m right</strong>, <strong>3.5m across the plane</strong>, and <strong>3.5m up vertically</strong>. The module body is the loft between the <strong>outer lower vertical face</strong> and the <strong>outer upper vertical face</strong> — the same pair indicated by your sketch.
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gap: 8, minWidth: 260, padding: 14, borderRadius: 16, border: `1px solid ${UI_THEME.border}`, background: UI_THEME.panelSoft }}>
+            {[
+              ['STATUS', 'PROTOTYPE'],
+              ['BASE FACE', '1 SQUARE'],
+              ['UPPER FACE', '1 SQUARE'],
+              ['OFFSET', '3.5 / 3.5 / 3.5'],
+              ['TYPE', 'LOFTED STAIR']
+            ].map(([label, value]) => (
+              <div key={label} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 12, fontFamily: '"Berkeley Mono","SF Mono","IBM Plex Mono","JetBrains Mono",monospace' }}>
+                <span style={{ opacity: 0.54 }}>{label}</span>
+                <span style={{ color: UI_THEME.cyan }}>{value}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '320px minmax(0, 1fr)', gap: 16, alignItems: 'start' }}>
+          <div style={{ display: 'grid', gap: 12 }}>
+            <div style={{ display: 'grid', gap: 10, padding: 14, borderRadius: 18, border: `1px solid ${UI_THEME.border}`, background: UI_THEME.panelSoft }}>
+              <div style={{ fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', opacity: 0.58, fontFamily: '"Berkeley Mono","SF Mono","IBM Plex Mono","JetBrains Mono",monospace' }}>
+                Construction logic
+              </div>
+              {[
+                'Cube B is displaced by one full grid cell in both plan axes.',
+                'Cube B is also raised by one full grid cell vertically.',
+                'Only the two extreme square faces are retained.',
+                'Those faces are lofted to form a sheared stair body.'
+              ].map((item) => (
+                <div key={item} style={{ fontSize: 13, lineHeight: 1.5, color: '#d3dde7' }}>{item}</div>
+              ))}
+            </div>
+
+            <div style={{ display: 'grid', gap: 10, padding: 14, borderRadius: 18, border: `1px solid ${UI_THEME.border}`, background: UI_THEME.panelSoft }}>
+              <div style={{ fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', opacity: 0.58, fontFamily: '"Berkeley Mono","SF Mono","IBM Plex Mono","JetBrains Mono",monospace' }}>
+                Notes
+              </div>
+              {[
+                'Green outline marks the retained lower vertical face.',
+                'Cyan outline marks the retained upper vertical face.',
+                'This is built as a true 3D object card, ready for later rule integration.'
+              ].map((item) => (
+                <div key={item} style={{ fontSize: 13, lineHeight: 1.5, color: '#d3dde7' }}>{item}</div>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1.15fr 0.95fr', gap: 14 }}>
+            <div style={{ borderRadius: 18, overflow: 'hidden', border: `1px solid ${UI_THEME.border}`, background: UI_THEME.panel }}>
+              <div style={{ padding: '10px 12px', borderBottom: `1px solid ${UI_THEME.border}`, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', opacity: 0.62, fontFamily: '"Berkeley Mono","SF Mono","IBM Plex Mono","JetBrains Mono",monospace' }}>
+                Stair module // iso
+              </div>
+              <StairModuleCanvas accent={UI_THEME.cyan} height={280} view="iso" />
+            </div>
+
+            <div style={{ borderRadius: 18, overflow: 'hidden', border: `1px solid ${UI_THEME.border}`, background: UI_THEME.panel }}>
+              <div style={{ padding: '10px 12px', borderBottom: `1px solid ${UI_THEME.border}`, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', opacity: 0.62, fontFamily: '"Berkeley Mono","SF Mono","IBM Plex Mono","JetBrains Mono",monospace' }}>
+                Stair module // sticky plan
+              </div>
+              <StairModuleCanvas accent={UI_THEME.cyan} height={280} view="top" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+
 
       <div style={{ display: 'grid', gridTemplateColumns: '290px minmax(0, 1fr)', gap: 18, alignItems: 'start' }}>
         <aside style={{ display: 'grid', gap: 14 }}>
@@ -2146,7 +2333,7 @@ export function GameEmbed() {
                 </div>
 
                 <div style={{ borderRadius: 14, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.06)', background: '#030507' }}>
-                  <PartGlyph part={part} accent={index === 0 ? '#8fd3ff' : '#f5b544'} />
+                  <PartGlyph part={part} accent={index === 0 ? UI_THEME.cyan : UI_THEME.green} />
                 </div>
 
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -2197,6 +2384,7 @@ export function GameEmbed() {
               meta: BUCKET_META[bucket.key],
               entries: entries.filter((entry) => bucketKey(entry) === bucket.key)
             })).filter((bucket) => bucket.entries.length > 0);
+            const promoteShortFlatRow = buckets.some((bucket) => bucket.key === 'flat-short' && bucket.entries.length > 2) && buckets.length > 1;
 
             return (
               <section
@@ -2206,9 +2394,9 @@ export function GameEmbed() {
                   gap: 14,
                   padding: 16,
                   borderRadius: 22,
-                  border: '1px solid rgba(255,255,255,0.08)',
+                  border: `1px solid ${UI_THEME.border}`,
                   background:
-                    'linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.018)), repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0 1px, transparent 1px 140px), #05080b'
+                    `linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.012)), repeating-linear-gradient(90deg, rgba(125,211,252,0.025) 0 1px, transparent 1px 140px), radial-gradient(circle at 0% 0%, ${UI_THEME.glowCyan}, transparent 22%), ${UI_THEME.bgElevated}`
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -2228,7 +2416,7 @@ export function GameEmbed() {
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.max(1, buckets.length)}, minmax(0, 1fr))`, gap: 14 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: buckets.length === 1 ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))', gap: 14 }}>
                   {buckets.map((bucket) => (
                     <div
                       key={bucket.key}
@@ -2238,8 +2426,9 @@ export function GameEmbed() {
                         alignContent: 'start',
                         padding: 14,
                         borderRadius: 18,
-                        border: '1px solid rgba(255,255,255,0.08)',
-                        background: 'linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.015))'
+                        border: `1px solid ${bucket.meta.accent}24`,
+                        background: `linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.012)), radial-gradient(circle at 18% 0%, ${bucket.meta.accent}16, transparent 26%), ${UI_THEME.panelSoft}`,
+                        gridColumn: promoteShortFlatRow && bucket.key === 'flat-short' ? '1 / -1' : undefined
                       }}
                     >
                       <div style={{ display: 'grid', gap: 6 }}>
@@ -2251,16 +2440,16 @@ export function GameEmbed() {
                         <div style={{ opacity: 0.56, fontSize: 12 }}>{bucket.entries.length} catalogue item{bucket.entries.length === 1 ? '' : 's'}</div>
                       </div>
 
-                      <div style={{ display: 'grid', gap: 12 }}>
+                      <div style={{ display: 'grid', gap: 12, gridTemplateColumns: bucket.key === 'flat-short' && bucket.entries.length > 2 ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)' }}>
                         {bucket.entries.map((entry, index) => (
                           <div
                             key={entry.id}
                             style={{
                               borderRadius: 18,
                               overflow: 'hidden',
-                              border: '1px solid rgba(255,255,255,0.08)',
-                              background: 'linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02))',
-                              boxShadow: '0 18px 30px rgba(0,0,0,0.22)'
+                              border: `1px solid ${bucket.meta.accent}26`,
+                              background: `linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.015)), radial-gradient(circle at 85% 0%, ${bucket.meta.accent}12, transparent 28%), ${UI_THEME.panel}`,
+                              boxShadow: '0 18px 30px rgba(0,0,0,0.24)'
                             }}
                           >
                             <div style={{ padding: 14, display: 'grid', gap: 10 }}>
