@@ -1,0 +1,3 @@
+export const GRID_SIZE_METERS = 3.5;
+export const SCENE_CELL_SIZE = 1.0;
+export const METERS_PER_SCENE_UNIT = GRID_SIZE_METERS / SCENE_CELL_SIZE;

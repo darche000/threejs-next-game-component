@@ -1,0 +1,15 @@
+{
+  "name": "threejs-next-game-component",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w apps/demo",
+    "build": "npm run build -w apps/demo && npm run build -w packages/game-component",
+    "lint": "npm run lint -w apps/demo",
+    "typecheck": "npm run typecheck -w apps/demo && npm run typecheck -w packages/game-component"
+  }
+}

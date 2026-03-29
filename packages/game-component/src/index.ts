@@ -1,0 +1,1 @@
+export { GameEmbed } from './GameEmbed';
